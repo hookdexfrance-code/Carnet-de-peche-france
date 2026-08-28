@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carnet de vente — Pêche du jour</title>
+<meta name="description" content="Carnet de vente pour poissons, crustacés et coquillages pêchés — prix au kg, promos, ticket de vente.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a2733">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Carnet du pêcheur">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0a2733;
+    --bg-deep2:#0e3244;
+    --paper:#f5efdf;
+    --paper2:#efe6cd;
+    --ink:#122c38;
+    --ink-soft:#3f5a63;
+    --accent:#ff6a3d;
+    --accent-dark:#e05226;
+    --lcd-bg:#08201c;
+    --lcd-fg:#3fe6c4;
+    --line:#d8cca6;
+    --danger:#c94b3f;
+    --shadow: 0 18px 40px -12px rgba(6,20,26,.55);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #123c4d 0%, transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, #0d3040 0%, transparent 55%),
+      var(--bg-deep);
+    color:var(--paper);
+    font-family:'Inter',system-ui,sans-serif;
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  .wave{
+    height:34px; width:100%;
+    background:
+      radial-gradient(circle at 10px 0, transparent 12px, var(--bg-deep2) 12.5px) repeat-x;
+    background-size: 24px 24px;
+    opacity:.55;
+  }
+  header{
+    padding:38px 20px 26px;
+    text-align:center;
+    border-bottom:1px solid rgba(245,239,223,.12);
+    background:linear-gradient(180deg, rgba(255,255,255,.03), transparent);
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    letter-spacing:.35em;
+    font-size:11px;
+    color:var(--accent);
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(38px,7vw,68px);
+    letter-spacing:.03em;
+    margin:0 0 6px;
+    line-height:.95;
+    color:var(--paper);
+    text-shadow:0 2px 0 rgba(0,0,0,.25);
+  }
+  header p{
+    font-family:'Oswald',sans-serif;
+    color:#a9c3ca;
+    font-size:14px;
+    letter-spacing:.04em;
+    margin:0;
+  }
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:34px 18px 0;
+    display:grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap:28px;
+    align-items:start;
+  }
+  @media (max-width: 880px){
+    .wrap{grid-template-columns:1fr;}
+  }
+  .panel-title{
+    font-family:'Oswald',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 14px 2px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .panel-title::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:linear-gradient(90deg, rgba(255,106,61,.5), transparent);
+  }
+
+  /* ---- Catalogue especes ---- */
+  .search-input{
+    width:100%;
+    background:rgba(245,239,223,.06);
+    border:1px solid rgba(245,239,223,.18);
+    border-radius:10px;
+    color:var(--paper);
+    padding:11px 14px;
+    font-family:'Inter',sans-serif;
+    font-size:14.5px;
+    margin-bottom:14px;
+  }
+  .search-input::placeholder{ color:#7fa0aa; }
+  .search-input:focus{ outline:2px solid var(--accent); outline-offset:1px; }
+
+  .sort-row{
+    display:flex; align-items:center; gap:8px; margin-bottom:14px;
+  }
+  .sort-row label{
+    font-family:'Oswald',sans-serif; font-size:11.5px; text-transform:uppercase;
+    letter-spacing:.08em; color:#7fa0aa;
+  }
+  .sort-row select{
+    background:rgba(245,239,223,.08); border:1px solid rgba(245,239,223,.18);
+    color:var(--paper); border-radius:8px; padding:6px 10px;
+    font-family:'Inter',sans-serif; font-size:13px;
+  }
+
+  .zone-tag{
+    position:absolute; top:12px; right:14px;
+    font-family:'JetBrains Mono',monospace; font-size:9.5px; letter-spacing:.04em;
+    color:#7fa0aa; text-transform:uppercase; opacity:.8;
+  }
+
+  .no-results{
+    color:#7fa0aa; font-family:'Inter',sans-serif; font-size:13.5px;
+    padding:20px 4px; grid-column:1/-1;
+  }
+
+  .float-ticket{
+    position:fixed; right:20px; bottom:20px; z-index:50;
+    background:var(--accent); color:#1a0f08;
+    border:none; border-radius:30px;
+    padding:13px 20px 13px 16px;
+    display:flex; align-items:center; gap:10px;
+    font-family:'Oswald',sans-serif; font-weight:600; font-size:14px;
+    box-shadow:0 10px 28px -8px rgba(0,0,0,.6);
+    cursor:pointer;
+  }
+  .float-ticket .badge{
+    background:#1a0f08; color:var(--lcd-fg);
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:12px;
+    border-radius:14px; padding:3px 9px;
+  }
+  .float-ticket:hover{ background:var(--accent-dark); }
+
+  .zone-filters{
+    display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;
+  }
+  .zone-chip{
+    background:rgba(245,239,223,.06); border:1px solid rgba(245,239,223,.18);
+    color:#cfe3e8; border-radius:20px; padding:6px 14px;
+    font-family:'Oswald',sans-serif; font-size:12.5px; font-weight:500;
+    cursor:pointer; transition:all .15s ease;
+  }
+  .zone-chip:hover{ background:rgba(245,239,223,.12); }
+  .zone-chip.active{
+    background:var(--accent); border-color:var(--accent); color:#1a0f08; font-weight:600;
+  }
+  .catalog{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+    gap:14px;
+  }
+  .fish-card{
+    background:linear-gradient(160deg,#0f3646,#0b2c3a);
+    border:1px solid rgba(245,239,223,.1);
+    border-radius:14px;
+    padding:16px 16px 14px;
+    position:relative;
+    overflow:hidden;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .fish-card:hover{transform:translateY(-2px); box-shadow:var(--shadow);}
+  .fish-card .accent-bar{
+    position:absolute; left:0; top:0; bottom:0; width:4px;
+  }
+  .fish-head{
+    display:flex; align-items:center; gap:10px; margin-bottom:10px;
+  }
+  .fish-icon{
+    width:34px; height:22px; flex:0 0 auto; opacity:.9;
+  }
+  .fish-name{
+    font-family:'Oswald',sans-serif;
+    font-weight:600;
+    font-size:15.5px;
+    color:var(--paper);
+    letter-spacing:.01em;
+  }
+  .price-row{
+    display:flex; align-items:center; gap:6px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px; color:#a9c3ca;
+    margin-bottom:12px;
+  }
+  .price-row input{
+    width:64px;
+    background:rgba(245,239,223,.08);
+    border:1px solid rgba(245,239,223,.18);
+    border-radius:6px;
+    color:var(--lcd-fg);
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+    font-size:13px;
+    padding:4px 6px;
+    text-align:right;
+  }
+  .price-row input:focus{outline:2px solid var(--accent); outline-offset:1px;}
+  .mini-fields{
+    display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;
+  }
+  .mini-fields label{
+    display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em;
+    color:#7fa0aa; margin-bottom:4px; font-family:'Oswald',sans-serif;
+  }
+  .mini-fields input{
+    width:100%;
+    background:rgba(245,239,223,.06);
+    border:1px solid rgba(245,239,223,.16);
+    border-radius:8px;
+    color:var(--paper);
+    padding:8px 9px;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+  }
+  .mini-fields input:focus{outline:2px solid var(--accent); outline-offset:1px;}
+  .add-btn{
+    width:100%;
+    background:var(--accent);
+    color:#1a0f08;
+    border:none;
+    border-radius:9px;
+    padding:9px 10px;
+    font-family:'Oswald',sans-serif;
+    font-weight:600;
+    letter-spacing:.03em;
+    font-size:13.5px;
+    cursor:pointer;
+    transition:background .15s ease, transform .1s ease;
+  }
+  .add-btn:hover{background:var(--accent-dark);}
+  .add-btn:active{transform:scale(.98);}
+
+  .add-custom{
+    margin-top:16px;
+    border:1px dashed rgba(245,239,223,.25);
+    border-radius:12px;
+    padding:14px;
+  }
+  .add-custom-grid{
+    display:grid; grid-template-columns:1.3fr .8fr auto; gap:8px; align-items:end;
+  }
+  @media (max-width:520px){ .add-custom-grid{grid-template-columns:1fr;} }
+  .add-custom label{font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:#7fa0aa; display:block; margin-bottom:4px; font-family:'Oswald',sans-serif;}
+  .add-custom input{
+    width:100%; background:rgba(245,239,223,.06); border:1px solid rgba(245,239,223,.16);
+    border-radius:8px; color:var(--paper); padding:8px 9px; font-family:'Inter',sans-serif; font-size:13.5px;
+  }
+  .add-custom button{
+    background:transparent; border:1px solid var(--accent); color:var(--accent);
+    border-radius:8px; padding:8px 14px; font-family:'Oswald',sans-serif; font-weight:600;
+    cursor:pointer; white-space:nowrap;
+  }
+  .add-custom button:hover{background:rgba(255,106,61,.12);}
+
+  /* ---- Ticket ---- */
+  .ticket-outer{ position:sticky; top:18px; }
+  .ticket{
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:4px;
+    padding:22px 20px 0;
+    position:relative;
+    box-shadow:var(--shadow);
+    transform:rotate(-0.6deg);
+  }
+  .ticket::before{
+    content:"";
+    position:absolute; left:50%; top:-10px; transform:translateX(-50%);
+    width:26px; height:14px; border-radius:0 0 12px 12px;
+    background:var(--accent-dark);
+  }
+  .ticket-title{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:26px;
+    letter-spacing:.05em;
+    text-align:center;
+    margin:6px 0 2px;
+  }
+  .ticket-sub{
+    text-align:center;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    letter-spacing:.08em;
+    margin-bottom:14px;
+    text-transform:uppercase;
+  }
+  .ticket hr{
+    border:none; border-top:1px dashed var(--ink-soft); opacity:.4; margin:12px 0;
+  }
+  .ticket-lines{ min-height:40px; }
+  .ticket-line{
+    display:grid;
+    grid-template-columns:1fr auto auto;
+    gap:2px 10px;
+    padding:9px 0;
+    border-bottom:1px dotted var(--line);
+    animation:slideIn .25s ease;
+  }
+  @keyframes slideIn{ from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;} }
+  .tl-name{
+    font-family:'Oswald',sans-serif; font-weight:600; font-size:14px;
+  }
+  .tl-meta{
+    grid-column:1/2;
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-soft);
+  }
+  .tl-price{
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:14px; align-self:center;
+  }
+  .tl-del{
+    background:none; border:none; color:var(--danger); cursor:pointer;
+    font-size:16px; line-height:1; align-self:center; padding:2px 4px;
+  }
+  .empty-ticket{
+    text-align:center; color:var(--ink-soft); font-size:13px; padding:18px 0;
+    font-family:'Inter',sans-serif;
+  }
+
+  .promo-box{
+    margin-top:6px; padding:12px 0;
+  }
+  .promo-row{
+    display:flex; gap:8px; margin-bottom:8px;
+  }
+  .promo-row select, .promo-row input{
+    font-family:'JetBrains Mono',monospace; font-size:13px;
+    border:1px solid var(--ink-soft); border-radius:6px; padding:7px 8px;
+    background:#fff; color:var(--ink);
+  }
+  .promo-row select{ flex:0 0 auto; }
+  .promo-row input{ flex:1; min-width:0; }
+  .promo-row button{
+    background:var(--ink); color:var(--paper); border:none; border-radius:6px;
+    padding:7px 12px; font-family:'Oswald',sans-serif; font-weight:600; font-size:12.5px; cursor:pointer;
+  }
+  .promo-quick{ display:flex; gap:6px; flex-wrap:wrap; }
+  .promo-quick button{
+    background:rgba(18,44,56,.06); border:1px solid var(--line); color:var(--ink);
+    border-radius:20px; padding:4px 11px; font-size:11.5px; font-family:'JetBrains Mono',monospace;
+    cursor:pointer;
+  }
+  .promo-quick button:hover{ background:rgba(18,44,56,.12); }
+  .promo-quick button.quick-active{
+    background:var(--ink); color:var(--paper); border-color:var(--ink);
+  }
+  .promo-active{
+    margin-top:8px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--accent-dark);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .promo-active button{
+    background:none; border:none; color:var(--danger); cursor:pointer; font-size:11px; text-decoration:underline;
+  }
+
+  .totals{
+    margin-top:4px; padding-top:10px;
+  }
+  .totals-row{
+    display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace;
+    font-size:12.5px; color:var(--ink-soft); padding:2px 0;
+  }
+  .lcd{
+    margin:14px -20px 0;
+    background:var(--lcd-bg);
+    padding:16px 20px 18px;
+    display:flex; justify-content:space-between; align-items:flex-end;
+    box-shadow:inset 0 2px 10px rgba(0,0,0,.5);
+  }
+  .lcd-label{
+    font-family:'Oswald',sans-serif; font-size:10.5px; letter-spacing:.14em;
+    text-transform:uppercase; color:#5fa89c; margin-bottom:4px;
+  }
+  .lcd-total{
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:34px;
+    color:var(--lcd-fg); text-shadow:0 0 10px rgba(63,230,196,.55);
+    letter-spacing:.02em;
+  }
+  .lcd-kg{
+    font-family:'JetBrains Mono',monospace; font-size:13px; color:#5fa89c; text-align:right;
+  }
+
+  .customer-input{
+    width:100%;
+    border:1px dashed var(--ink-soft);
+    border-radius:8px;
+    background:transparent;
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    padding:7px 10px;
+    margin:0 0 4px;
+  }
+  .customer-input::placeholder{ color:var(--ink-soft); }
+  .customer-input:focus{ outline:none; border-color:var(--accent-dark); }
+  .btn-copy{
+    width:100%;
+    background:transparent; border:1px solid var(--ink-soft); color:var(--ink-soft);
+    border-radius:8px; padding:10px 8px; cursor:pointer;
+    font-family:'Oswald',sans-serif; font-weight:600; font-size:12.5px;
+  }
+  .btn-copy:hover{ background:rgba(18,44,56,.06); color:var(--ink); }
+  .btn-copy.copied{ border-color:var(--accent-dark); color:var(--accent-dark); }
+
+  .ticket-actions{
+    display:flex; gap:8px; padding:16px 0 20px;
+  }
+  .ticket-actions button{
+    flex:1;
+    font-family:'Oswald',sans-serif; font-weight:600; font-size:12.5px; letter-spacing:.03em;
+    border-radius:8px; padding:11px 8px; cursor:pointer; border:none;
+  }
+  .btn-validate{ background:var(--accent); color:#1a0f08; }
+  .btn-validate:hover{ background:var(--accent-dark); }
+  .btn-reset{ background:transparent; border:1px solid var(--ink-soft) !important; color:var(--ink-soft); }
+  .btn-reset:hover{ background:rgba(18,44,56,.06); }
+  .btn-print{ background:transparent; border:1px solid var(--ink) !important; color:var(--ink); }
+  .btn-print:hover{ background:rgba(18,44,56,.06); }
+
+  /* torn edge */
+  .tear{
+    height:14px;
+    background:linear-gradient(-45deg, transparent 8px, var(--paper) 0), linear-gradient(45deg, transparent 8px, var(--paper) 0);
+    background-size:16px 16px; background-position: bottom left;
+    background-repeat:repeat-x;
+    margin-top:-1px;
+  }
+
+  /* ---- Journal ---- */
+  .journal{
+    max-width:1180px; margin:40px auto 0; padding:0 18px;
+  }
+  .journal-summary{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:16px;
+  }
+  @media (max-width:640px){ .journal-summary{grid-template-columns:repeat(2,1fr);} }
+  .stat-card{
+    background:rgba(245,239,223,.05); border:1px solid rgba(245,239,223,.12);
+    border-radius:12px; padding:16px 18px;
+  }
+  .stat-label{
+    font-family:'Oswald',sans-serif; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase;
+    color:#7fa0aa; margin-bottom:6px;
+  }
+  .stat-value{
+    font-family:'JetBrains Mono',monospace; font-size:26px; font-weight:700; color:var(--lcd-fg);
+  }
+  .journal-list{ display:flex; flex-direction:column; gap:8px; }
+  .journal-item{
+    background:rgba(245,239,223,.04); border:1px solid rgba(245,239,223,.1);
+    border-radius:10px; padding:11px 14px;
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    font-family:'JetBrains Mono',monospace; font-size:12.5px; color:#cfe3e8;
+  }
+  .journal-item span.n{ color:#7fa0aa; }
+  .journal-item button{
+    background:none; border:none; color:var(--danger); cursor:pointer; font-size:13px;
+  }
+  .journal-empty{ color:#5f7c85; font-size:13px; font-family:'Inter',sans-serif; padding:6px 2px; }
+
+  footer{
+    max-width:1180px; margin:44px auto 0; padding:16px 18px 0;
+    border-top:1px solid rgba(245,239,223,.1);
+    font-family:'Inter',sans-serif; font-size:11.5px; color:#6d8790; line-height:1.6;
+  }
+
+  @media print{
+    body *{ visibility:hidden; }
+    .ticket, .ticket *{ visibility:visible; }
+    .ticket{ position:absolute; left:0; top:0; width:100%; box-shadow:none; transform:none; }
+    .ticket-actions{ display:none; }
+    #customerName{ display:none; }
+    #customerNamePrint{ display:block !important; }
+  }
+
+  .loading-screen{
+    position:fixed; inset:0; z-index:999;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #123c4d 0%, transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, #0d3040 0%, transparent 55%),
+      var(--bg-deep);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:14px;
+    transition:opacity .6s ease, visibility .6s ease;
+  }
+  .loading-screen.hidden{ opacity:0; visibility:hidden; pointer-events:none; }
+  .loading-eyebrow{
+    font-family:'JetBrains Mono',monospace; letter-spacing:.35em; font-size:11px;
+    color:var(--accent); text-transform:uppercase;
+  }
+  .loading-fish{
+    color:var(--accent);
+    animation:swim 1.4s ease-in-out infinite;
+  }
+  @keyframes swim{
+    0%,100%{ transform:translateX(-6px) rotate(-3deg); }
+    50%{ transform:translateX(6px) rotate(3deg); }
+  }
+  .loading-text{
+    font-family:'Oswald',sans-serif; font-size:13px; letter-spacing:.05em;
+    color:#a9c3ca;
+  }
+  .loading-bar{
+    width:160px; height:4px; border-radius:4px; overflow:hidden;
+    background:rgba(245,239,223,.12);
+  }
+  .loading-bar-fill{
+    height:100%; width:0%; background:var(--accent);
+    animation:loadfill 3s linear forwards;
+  }
+  @keyframes loadfill{ to{ width:100%; } }
+</style>
+</head>
+<body>
+
+<div id="loadingScreen" class="loading-screen">
+  <div class="loading-eyebrow">Carnet du pêcheur</div>
+  <svg class="loading-fish" viewBox="0 0 64 40" width="70" height="44">
+    <path d="M2 20c10-14 30-18 42-10 6 4 10 8 14 8 -4 4-10 6-16 4 2 4 2 8 0 12 -2-4-6-6-8-6C22 32 10 30 2 20z" fill="currentColor"/>
+    <circle cx="14" cy="18" r="2" fill="#08201c"/>
+  </svg>
+  <div class="loading-text">Remontée des filets…</div>
+  <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+</div>
+
+<header>
+  <div class="eyebrow">Vente directe — pêche du jour</div>
+  <h1>Carnet du pêcheur</h1>
+  <p>Fréjus · Roquebrune-sur-Argens — Golfe de Saint-Tropez</p>
+</header>
+<div class="wave"></div>
+
+<div class="wrap">
+  <!-- Catalogue -->
+  <section>
+    <div class="panel-title">Le carnet — espèces disponibles <span id="catalogCount" style="color:#7fa0aa; font-weight:400; letter-spacing:0; text-transform:none; margin-left:4px;"></span></div>
+    <input type="text" id="searchInput" class="search-input" placeholder="Rechercher une espèce… (ex. sole, dorade, brochet)" oninput="renderCatalog()">
+    <div class="sort-row">
+      <label for="sortSelect">Trier par</label>
+      <select id="sortSelect" onchange="renderCatalog()">
+        <option value="default">Par catégorie</option>
+        <option value="az">Nom (A→Z)</option>
+        <option value="priceAsc">Prix croissant</option>
+        <option value="priceDesc">Prix décroissant</option>
+      </select>
+    </div>
+    <div class="zone-filters" id="zoneFilters">
+      <button class="zone-chip active" data-zone="all" onclick="setFilter('all')">Tous</button>
+      <button class="zone-chip" data-zone="med" onclick="setFilter('med')">Méditerranée</button>
+      <button class="zone-chip" data-zone="atl" onclick="setFilter('atl')">Atlantique &amp; Manche</button>
+      <button class="zone-chip" data-zone="douce" onclick="setFilter('douce')">Eau douce</button>
+      <button class="zone-chip" data-zone="crustace" onclick="setFilter('crustace')">🦀 Crustacés</button>
+      <button class="zone-chip" data-zone="roche" onclick="setFilter('roche')">🪨 Poissons de roche</button>
+    </div>
+    <div class="catalog" id="catalog"></div>
+
+    <div class="add-custom">
+      <div class="panel-title" style="margin-bottom:10px;">Ajouter une espèce</div>
+      <div class="add-custom-grid">
+        <div>
+          <label>Nom du poisson</label>
+          <input type="text" id="customName" placeholder="ex. Pageot, Denti…">
+        </div>
+        <div>
+          <label>Prix €/kg</label>
+          <input type="text" inputmode="decimal" id="customPrice" placeholder="15" min="0">
+        </div>
+        <button onclick="addCustomSpecies()">+ Ajouter au carnet</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ticket -->
+  <section class="ticket-outer" id="ticketSection">
+    <div class="panel-title">Vente en cours</div>
+    <div class="ticket">
+      <div class="ticket-title">Ticket de pesée</div>
+      <div class="ticket-sub" id="ticketDate"></div>
+      <input type="text" id="customerName" class="customer-input" placeholder="Nom du client (facultatif)" oninput="renderTicket()">
+      <div id="customerNamePrint" style="display:none; text-align:center; font-family:'Oswald',sans-serif; font-weight:600; font-size:13px; margin-bottom:6px;"></div>
+      <hr>
+      <div class="ticket-lines" id="ticketLines">
+        <div class="empty-ticket">Ajoutez un poisson depuis le carnet ⟵</div>
+      </div>
+
+      <div class="promo-box">
+        <div class="panel-title" style="color:var(--ink-soft); font-size:11px;">Promotion</div>
+        <div class="promo-row">
+          <select id="promoType">
+            <option value="pct">%</option>
+            <option value="amt">€</option>
+          </select>
+          <input type="text" inputmode="decimal" id="promoValue" placeholder="Valeur de la remise" min="0">
+          <button onclick="applyPromo()">Appliquer</button>
+        </div>
+        <div class="promo-quick">
+          <button data-pct="5" onclick="quickPromo(5)">-5%</button>
+          <button data-pct="10" onclick="quickPromo(10)">-10%</button>
+          <button data-pct="20" onclick="quickPromo(20)">-20%</button>
+          <button data-pct="50" onclick="quickPromo(50)">Fidélité -50%</button>
+          <button data-pct="70" onclick="quickPromo(70)" style="border-color:var(--accent); color:var(--accent-dark); font-weight:700;">Spécial famille -70%</button>
+        </div>
+        <div id="promoActive"></div>
+      </div>
+
+      <div class="totals">
+        <div class="totals-row"><span>Sous-total</span><span id="stSubtotal">0,00 €</span></div>
+        <div class="totals-row"><span>Remise</span><span id="stDiscount">− 0,00 €</span></div>
+      </div>
+
+      <div class="lcd">
+        <div>
+          <div class="lcd-label">Total à payer</div>
+          <div class="lcd-total" id="lcdTotal">0,00 €</div>
+        </div>
+        <div class="lcd-kg" id="lcdKg">0,00 kg<br>0 poisson</div>
+      </div>
+      <div class="tear"></div>
+      <div class="ticket-actions">
+        <button class="btn-reset" onclick="resetTicket()">Vider</button>
+        <button class="btn-print" onclick="window.print()">Imprimer</button>
+        <button class="btn-validate" onclick="validateSale()">Valider la vente</button>
+      </div>
+      <div class="ticket-actions" style="padding-top:0;">
+        <button class="btn-copy" onclick="copyTicket()">📋 Copier le ticket (WhatsApp/SMS)</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="journal">
+  <div class="panel-title">Journal de la marée du jour</div>
+  <div class="journal-summary">
+    <div class="stat-card">
+      <div class="stat-label">Chiffre d'affaires</div>
+      <div class="stat-value" id="jRevenue">0,00 €</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Poids total vendu</div>
+      <div class="stat-value" id="jWeight">0,00 kg</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Ventes réalisées</div>
+      <div class="stat-value" id="jCount">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Panier moyen</div>
+      <div class="stat-value" id="jAvg" style="font-size:20px;">0 €</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Espèce la plus vendue</div>
+      <div class="stat-value" id="jTop" style="font-size:16px;">—</div>
+    </div>
+  </div>
+  <div class="journal-list" id="journalList">
+    <div class="journal-empty">Aucune vente validée pour l'instant.</div>
+  </div>
+</div>
+
+<footer>
+  Prix indicatifs modifiables librement selon votre marché local — cliquez sur un prix au kg pour l'ajuster.
+  Le prix est calculé au poids réel saisi ; la taille est conservée à titre d'information sur le ticket.
+  Pour rappel, la revente de poissons issus de la pêche de loisir est encadrée par la réglementation française
+  (elle est en principe réservée à la pêche professionnelle) — pensez à vérifier les règles applicables à votre situation.
+  Les données de cette page restent uniquement dans votre navigateur, pendant la session en cours.
+</footer>
+
+<button class="float-ticket" id="floatTicket" onclick="scrollToTicket()">
+  🧾 Voir le ticket <span class="badge" id="floatBadge">0 · 0,00 €</span>
+</button>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="fish-icon" viewBox="0 0 64 40">
+    <path d="M2 20c10-14 30-18 42-10 6 4 10 8 14 8 -4 4-10 6-16 4 2 4 2 8 0 12 -2-4-6-6-8-6C22 32 10 30 2 20z" fill="currentColor"/>
+    <circle cx="14" cy="18" r="2" fill="var(--bg-deep)"/>
+  </symbol>
+  <symbol id="shape-flat" viewBox="0 0 64 40">
+    <path d="M4 20C4 10 16 4 32 4s28 6 28 16-12 16-28 16S4 30 4 20z" fill="currentColor"/>
+    <circle cx="20" cy="15" r="2" fill="var(--bg-deep)"/>
+    <path d="M14 24q18 6 36 0M12 16q20 5 40 0" stroke="var(--bg-deep)" stroke-width="1" fill="none" opacity=".35"/>
+  </symbol>
+  <symbol id="shape-ray" viewBox="0 0 64 40">
+    <path d="M32 2 L60 20 L32 30 L4 20 Z" fill="currentColor"/>
+    <path d="M32 30 Q35 36 42 38" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <circle cx="27" cy="15" r="1.6" fill="var(--bg-deep)"/>
+    <circle cx="37" cy="15" r="1.6" fill="var(--bg-deep)"/>
+  </symbol>
+  <symbol id="shape-eel" viewBox="0 0 64 40">
+    <path d="M2 22c6-8 10 4 16-2s4-12 12-6 4 12 12 6 6-10 14-4" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <circle cx="3" cy="21" r="3" fill="currentColor"/>
+    <circle cx="2.3" cy="20" r=".7" fill="var(--bg-deep)"/>
+  </symbol>
+  <symbol id="shape-shark" viewBox="0 0 64 40">
+    <path d="M2 26C10 16 24 14 34 16c1-7 6-12 11-12-2 7-2 12 1 16 8 2 13 6 16 9-8 2-15 0-21-4-4 4-10 6-17 6-8 0-16-2-22-5z" fill="currentColor"/>
+    <circle cx="12" cy="23" r="1.4" fill="var(--bg-deep)"/>
+  </symbol>
+  <symbol id="shape-cephalo" viewBox="0 0 64 40">
+    <ellipse cx="26" cy="15" rx="16" ry="12" fill="currentColor"/>
+    <circle cx="20" cy="12" r="1.6" fill="var(--bg-deep)"/>
+    <path d="M14 25q-4 8-8 6M20 27q-2 8-6 8M28 28q0 8-2 10M36 27q2 8 6 8M42 25q4 8 8 6" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<script>
+const ACCENTS = ['#ff6a3d','#3fe6c4','#f2c14e','#5aa0c9','#e0576b','#8fbf6a'];
+
+let species = [
+  // Méditerranée
+  {id:'sar', name:'Sar commun', price:14, zone:'med', rock:true},
+  {id:'sartetenoire', name:'Sar à tête noire', price:13, zone:'med', rock:true},
+  {id:'sartambour', name:'Sar tambour', price:18, zone:'med', rock:true},
+  {id:'sparaillon', name:'Sparaillon (petit sar)', price:6, zone:'med', rock:true},
+  {id:'poissonsoupe', name:'Poisson de roche (soupe)', price:7, zone:'med', rock:true},
+  {id:'dorade', name:'Dorade royale', price:26, zone:'both'},
+  {id:'loup', name:'Loup / Bar', price:35, zone:'both'},
+  {id:'rouget', name:'Rouget-barbet', price:30, zone:'both'},
+  {id:'oblade', name:'Oblade', price:10, zone:'med', rock:true},
+  {id:'mulet', name:'Mulet / Muge', price:8, zone:'both'},
+  {id:'congre', name:'Congre', price:10, zone:'both', rock:true},
+  {id:'chapon', name:'Chapon / Rascasse', price:32, zone:'med', rock:true},
+  {id:'denti', name:'Denti', price:22, zone:'med'},
+  {id:'saupe', name:'Saupe', price:9, zone:'med', rock:true},
+  {id:'pageot', name:'Pageot / Dorade rose', price:15, zone:'med'},
+  {id:'pageotacarne', name:'Pageot acarne', price:13, zone:'med'},
+  {id:'becune', name:'Bécune (barracuda méditerranéen)', price:10, zone:'med'},
+  {id:'liche', name:'Liche / Carangue-liche', price:18, zone:'both'},
+  {id:'pagre', name:'Pagre commun', price:22, zone:'med'},
+  {id:'vieille', name:'Vieille / Labre', price:12, zone:'both', rock:true},
+  {id:'marbre', name:'Marbré', price:12, zone:'med'},
+  {id:'maigre', name:'Maigre / Courbine', price:20, zone:'med'},
+  {id:'vive', name:'Grande vive', price:13, zone:'both'},
+  {id:'tassergal', name:'Tassergal', price:12, zone:'both'},
+  {id:'bonite', name:'Bonite', price:10, zone:'both'},
+  {id:'thonine', name:'Thonine', price:10, zone:'med'},
+  {id:'poulpe', name:'Poulpe / Pieuvre', price:20, zone:'both'},
+  // Atlantique & Manche
+  {id:'maquereau', name:'Maquereau', price:7, zone:'atl'},
+  {id:'sardine', name:'Sardine', price:5, zone:'atl'},
+  {id:'anchois', name:'Anchois', price:11, zone:'atl'},
+  {id:'merlan', name:'Merlan', price:10, zone:'atl'},
+  {id:'lieujaune', name:'Lieu jaune', price:16, zone:'atl'},
+  {id:'lieunoir', name:'Lieu noir / Colin', price:13, zone:'atl'},
+  {id:'cabillaud', name:'Cabillaud / Morue', price:18, zone:'atl'},
+  {id:'tacaud', name:'Tacaud', price:8, zone:'atl'},
+  {id:'grondin', name:'Grondin rouge', price:11, zone:'atl'},
+  {id:'grondingris', name:'Grondin gris', price:9, zone:'atl'},
+  {id:'sole', name:'Sole', price:38, zone:'atl'},
+  {id:'limande', name:'Limande', price:12, zone:'atl'},
+  {id:'plie', name:'Plie / Carrelet', price:11, zone:'atl'},
+  {id:'barbue', name:'Barbue', price:28, zone:'atl'},
+  {id:'turbot', name:'Turbot', price:45, zone:'atl'},
+  {id:'saintpierre', name:'Saint-Pierre', price:38, zone:'atl'},
+  {id:'cardine', name:'Cardine', price:14, zone:'atl'},
+  {id:'raie', name:'Raie bouclée', price:14, zone:'both'},
+  {id:'seiche', name:'Seiche', price:16, zone:'both'},
+  {id:'calamar', name:'Calamar / Encornet', price:20, zone:'both'},
+  {id:'chinchard', name:'Chinchard', price:6, zone:'both'},
+  {id:'orphie', name:'Orphie', price:7, zone:'both'},
+  {id:'atherine', name:'Athérine / Joël', price:8, zone:'atl'},
+  {id:'hareng', name:'Hareng', price:7, zone:'atl'},
+  {id:'eperlan', name:'Éperlan', price:12, zone:'atl'},
+  {id:'merlu', name:'Merlu / Colin', price:15, zone:'atl'},
+  {id:'lotte', name:'Lotte / Baudroie', price:28, zone:'atl'},
+  {id:'roussette', name:'Petite roussette', price:8, zone:'atl'},
+  {id:'raiebrunette', name:'Raie brunette', price:16, zone:'both'},
+  // Eau douce
+  {id:'brochet', name:'Brochet', price:14, zone:'douce'},
+  {id:'sandre', name:'Sandre', price:22, zone:'douce'},
+  {id:'perche', name:'Perche', price:15, zone:'douce'},
+  {id:'carpe', name:'Carpe', price:6, zone:'douce'},
+  {id:'silure', name:'Silure', price:7, zone:'douce'},
+  {id:'truitefario', name:'Truite fario', price:16, zone:'douce'},
+  {id:'truitemer', name:'Truite de mer', price:18, zone:'douce'},
+  {id:'gardon', name:'Gardon', price:3, zone:'douce'},
+  {id:'tanche', name:'Tanche', price:8, zone:'douce'},
+  {id:'blackbass', name:'Black-bass', price:9, zone:'douce'},
+  {id:'omble', name:'Omble chevalier', price:22, zone:'douce'},
+  {id:'ombre', name:'Ombre commun', price:15, zone:'douce'},
+  {id:'coregone', name:'Corégone / Lavaret', price:14, zone:'douce'},
+  {id:'breme', name:'Brème', price:5, zone:'douce'},
+  {id:'ablette', name:'Ablette', price:3, zone:'douce'},
+  {id:'vandoise', name:'Vandoise', price:4, zone:'douce'},
+  {id:'lochefranche', name:'Loche franche', price:2, zone:'douce'},
+  // Poissons — espèces complémentaires
+  {id:'seriole', name:'Sériole', price:22, zone:'both'},
+  {id:'murene', name:'Murène', price:10, zone:'med', rock:true},
+  {id:'mostelle', name:'Mostelle', price:18, zone:'med', rock:true},
+  {id:'julienne', name:'Julienne / Lingue', price:14, zone:'atl'},
+  {id:'eglefin', name:'Églefin', price:16, zone:'atl'},
+  {id:'flet', name:'Flet', price:10, zone:'atl'},
+  {id:'poutassou', name:'Poutassou', price:6, zone:'atl'},
+  {id:'griset', name:'Dorade grise / Griset', price:14, zone:'both'},
+  {id:'barbeau', name:'Barbeau', price:6, zone:'douce'},
+  {id:'hotu', name:'Hotu', price:4, zone:'douce'},
+  {id:'chevesne', name:'Chevesne', price:4, zone:'douce'},
+  {id:'truitearc', name:'Truite arc-en-ciel', price:14, zone:'douce'},
+  {id:'goujon', name:'Goujon', price:4, zone:'douce'},
+  // Crustacés
+  {id:'crevettegrise', name:'Crevette grise', price:22, zone:'atl', type:'crustace'},
+  {id:'crevetterose', name:'Crevette rose / Bouquet', price:25, zone:'both', type:'crustace'},
+  {id:'gambas', name:'Gambas', price:20, zone:'both', type:'crustace'},
+  {id:'langoustine', name:'Langoustine', price:45, zone:'atl', type:'crustace'},
+  {id:'homard', name:'Homard européen', price:60, zone:'atl', type:'crustace'},
+  {id:'langouste', name:'Langouste rouge', price:75, zone:'both', type:'crustace'},
+  {id:'tourteau', name:'Tourteau', price:12, zone:'atl', type:'crustace'},
+  {id:'araignee', name:'Araignée de mer', price:14, zone:'both', type:'crustace'},
+  {id:'etrille', name:'Étrille', price:16, zone:'atl', type:'crustace'},
+  {id:'cigale', name:'Cigale de mer', price:45, zone:'med', type:'crustace'},
+  {id:'squille', name:'Squille (mante religieuse de mer)', price:15, zone:'med', type:'crustace'},
+  {id:'ecrevisse', name:'Écrevisse', price:10, zone:'douce', type:'crustace'},
+  {id:'craberte', name:'Crabe vert', price:4, zone:'atl', type:'crustace'},
+  {id:'crabebleu', name:'Crabe bleu', price:9, zone:'med', type:'crustace'},
+];
+
+let currentFilter = 'all';
+const ZONE_LABELS = {all:'Tous', med:'Méditerranée', atl:'Atlantique & Manche', douce:'Eau douce', crustace:'Crustacés'};
+
+let ticket = [];      // {uid, speciesId, name, length, weight, price, total}
+let journal = [];     // {uid, date, lines:[...], subtotal, discount, total, weight}
+let activePromo = null; // {type:'pct'|'amt', value}
+let uidCounter = 1;
+
+function euros(n){
+  return n.toLocaleString('fr-FR',{minimumFractionDigits:0, maximumFractionDigits:2}) + ' €';
+}
+
+function parseNum(str){
+  if(typeof str !== 'string') return parseFloat(str);
+  return parseFloat(str.replace(',', '.'));
+}
+
+function fmt(n, decimals=2){
+  return n.toLocaleString('fr-FR', {minimumFractionDigits:0, maximumFractionDigits:decimals});
+}
+
+function setFilter(zone){
+  currentFilter = zone;
+  document.querySelectorAll('.zone-chip').forEach(b => b.classList.toggle('active', b.dataset.zone === zone));
+  renderCatalog();
+}
+
+const ZONE_TAG = {med:'Méditerranée', atl:'Atlantique/Manche', douce:'Eau douce', both:'Mer'};
+
+const SHAPE_MAP = {
+  sole:'flat', turbot:'flat', barbue:'flat', limande:'flat', plie:'flat', cardine:'flat',
+  raie:'ray', raiebrunette:'ray',
+  congre:'eel', murene:'eel', lochefranche:'eel',
+  roussette:'shark',
+  seiche:'cephalo', calamar:'cephalo', poulpe:'cephalo',
+};
+
+function normalize(str){
+  return str.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+}
+
+function renderCatalog(){
+  const el = document.getElementById('catalog');
+  const query = normalize((document.getElementById('searchInput').value || '').trim());
+  const sortMode = document.getElementById('sortSelect').value;
+  let visible = species.filter(s => {
+    const type = s.type || 'poisson';
+    const zoneOk = currentFilter === 'all'
+      || (currentFilter === 'crustace' ? type === 'crustace'
+      : currentFilter === 'roche' ? s.rock === true
+      : (s.zone === currentFilter || (s.zone === 'both' && (currentFilter==='med' || currentFilter==='atl'))));
+    const searchOk = !query || normalize(s.name).includes(query);
+    return zoneOk && searchOk;
+  });
+  if(sortMode === 'az') visible = visible.slice().sort((a,b) => a.name.localeCompare(b.name, 'fr'));
+  else if(sortMode === 'priceAsc') visible = visible.slice().sort((a,b) => a.price - b.price);
+  else if(sortMode === 'priceDesc') visible = visible.slice().sort((a,b) => b.price - a.price);
+
+  document.getElementById('catalogCount').textContent = visible.length + ' espèce' + (visible.length>1?'s':'');
+  if(visible.length === 0){
+    el.innerHTML = `<div class="no-results">Aucune espèce ne correspond à « ${document.getElementById('searchInput').value} ».</div>`;
+    return;
+  }
+  el.innerHTML = visible.map((s,i) => {
+    const isCrustace = s.type === 'crustace';
+    const shape = SHAPE_MAP[s.id] || 'fish-icon';
+    return `
+    <div class="fish-card">
+      <div class="accent-bar" style="background:${ACCENTS[i % ACCENTS.length]}"></div>
+      <div class="zone-tag">${ZONE_TAG[s.zone] || ''}</div>
+      <div class="fish-head">
+        ${isCrustace
+          ? `<span class="fish-icon" style="font-size:22px; line-height:1; display:flex; align-items:center;">🦐</span>`
+          : `<svg class="fish-icon" style="color:${ACCENTS[i % ACCENTS.length]}"><use href="#${shape === 'fish-icon' ? 'fish-icon' : 'shape-'+shape}"/></svg>`}
+        <div class="fish-name">${s.name}</div>
+      </div>
+      <div class="price-row">
+        <span>Prix</span>
+        <input type="text" inputmode="decimal" value="${String(s.price).replace('.',',')}" onchange="updatePrice('${s.id}', this.value)">
+        <span>€/kg</span>
+      </div>
+      <div class="mini-fields">
+        <div>
+          <label>Taille (cm)</label>
+          <input type="text" inputmode="decimal" id="len-${s.id}" placeholder="32" onkeydown="if(event.key==='Enter') addToTicket('${s.id}')">
+        </div>
+        <div>
+          <label>Poids (kg)</label>
+          <input type="text" inputmode="decimal" id="wt-${s.id}" placeholder="0,45" onkeydown="if(event.key==='Enter') addToTicket('${s.id}')">
+        </div>
+      </div>
+      <button class="add-btn" onclick="addToTicket('${s.id}')">+ Ajouter au ticket</button>
+    </div>
+  `;
+  }).join('');
+}
+
+function updatePrice(id, value){
+  const s = species.find(x => x.id === id);
+  if(s) s.price = parseNum(value) || 0;
+}
+
+function addCustomSpecies(){
+  const nameEl = document.getElementById('customName');
+  const priceEl = document.getElementById('customPrice');
+  const name = nameEl.value.trim();
+  const price = parseNum(priceEl.value);
+  if(!name || isNaN(price) || price < 0){
+    alert('Indique un nom de poisson et un prix au kg valide.');
+    return;
+  }
+  species.push({id:'c'+Date.now(), name, price, zone:'both'});
+  nameEl.value=''; priceEl.value='';
+  renderCatalog();
+}
+
+function addToTicket(speciesId){
+  const s = species.find(x => x.id === speciesId);
+  const lenEl = document.getElementById('len-'+speciesId);
+  const wtEl = document.getElementById('wt-'+speciesId);
+  const weight = parseNum(wtEl.value);
+  const length = parseNum(lenEl.value);
+  if(!weight || weight <= 0){
+    wtEl.focus();
+    wtEl.style.outline = '2px solid var(--danger)';
+    setTimeout(()=> wtEl.style.outline='', 900);
+    return;
+  }
+  const lineTotal = weight * s.price;
+  ticket.push({
+    uid: uidCounter++,
+    speciesId: s.id,
+    name: s.name,
+    length: isNaN(length) ? null : length,
+    weight,
+    price: s.price,
+    total: lineTotal
+  });
+  wtEl.value=''; lenEl.value='';
+  renderTicket();
+}
+
+function removeLine(uid){
+  ticket = ticket.filter(l => l.uid !== uid);
+  renderTicket();
+}
+
+function editLine(uid){
+  const line = ticket.find(l => l.uid === uid);
+  if(!line) return;
+  const input = prompt(`Nouveau poids pour ${line.name} (kg) :`, String(line.weight).replace('.',','));
+  if(input === null) return;
+  const newWeight = parseNum(input);
+  if(!newWeight || newWeight <= 0){ alert('Poids invalide.'); return; }
+  line.weight = newWeight;
+  line.total = newWeight * line.price;
+  renderTicket();
+}
+
+function quickPromo(pct){
+  activePromo = {type:'pct', value:pct};
+  document.getElementById('promoType').value = 'pct';
+  document.getElementById('promoValue').value = pct;
+  renderTicket();
+}
+
+function applyPromo(){
+  const type = document.getElementById('promoType').value;
+  const value = parseNum(document.getElementById('promoValue').value);
+  if(isNaN(value) || value < 0){ return; }
+  activePromo = {type, value};
+  renderTicket();
+}
+
+function clearPromo(){
+  activePromo = null;
+  document.getElementById('promoValue').value = '';
+  renderTicket();
+}
+
+function computeTotals(){
+  const subtotal = ticket.reduce((sum,l) => sum + l.total, 0);
+  let discount = 0;
+  if(activePromo){
+    discount = activePromo.type === 'pct'
+      ? subtotal * (activePromo.value/100)
+      : Math.min(activePromo.value, subtotal);
+  }
+  const total = Math.max(0, subtotal - discount);
+  const weight = ticket.reduce((sum,l) => sum + l.weight, 0);
+  return {subtotal, discount, total, weight};
+}
+
+function renderTicket(){
+  const linesEl = document.getElementById('ticketLines');
+  linesEl.innerHTML = ticket.length === 0
+    ? `<div class="empty-ticket">Ajoutez un poisson depuis le carnet ⟵</div>`
+    : ticket.map(l => `
+      <div class="ticket-line">
+        <div class="tl-name">${l.name}</div>
+        <div class="tl-price">${euros(l.total)}</div>
+        <button class="tl-del" onclick="removeLine(${l.uid})" title="Retirer">✕</button>
+        <div class="tl-meta" onclick="editLine(${l.uid})" style="cursor:pointer;" title="Cliquer pour modifier le poids">${fmt(l.weight)} kg${l.length ? ' · ' + l.length + ' cm' : ''} · ${fmt(l.price)} €/kg ✎</div>
+      </div>
+    `).join('');
+
+  const {subtotal, discount, total, weight} = computeTotals();
+  document.getElementById('stSubtotal').textContent = euros(subtotal);
+  document.getElementById('stDiscount').textContent = '− ' + euros(discount);
+  document.getElementById('lcdTotal').textContent = euros(total);
+  document.getElementById('lcdKg').innerHTML = `${fmt(weight)} kg<br>${ticket.length} poisson${ticket.length>1?'s':''}`;
+
+  const promoEl = document.getElementById('promoActive');
+  promoEl.innerHTML = activePromo
+    ? `<div class="promo-active"><span>Remise active : ${activePromo.type==='pct' ? '-'+activePromo.value+'%' : '-'+euros(activePromo.value)}</span><button onclick="clearPromo()">retirer</button></div>`
+    : '';
+
+  document.querySelectorAll('.promo-quick button').forEach(b => {
+    b.classList.toggle('quick-active', !!activePromo && activePromo.type==='pct' && String(activePromo.value) === b.dataset.pct);
+  });
+
+  document.getElementById('floatBadge').textContent = `${ticket.length} · ${euros(total)}`;
+  const custName = document.getElementById('customerName').value.trim();
+  document.getElementById('customerNamePrint').textContent = custName ? 'Client : ' + custName : '';
+}
+
+function copyTicket(){
+  const {subtotal, discount, total, weight} = computeTotals();
+  const customer = document.getElementById('customerName').value.trim();
+  let text = `🎣 Ticket de pêche — ${document.getElementById('ticketDate').textContent}\n`;
+  if(customer) text += `Client : ${customer}\n`;
+  text += `\n`;
+  ticket.forEach(l => {
+    text += `• ${l.name} — ${fmt(l.weight)} kg${l.length ? ' (' + l.length + ' cm)' : ''} × ${fmt(l.price)} €/kg = ${euros(l.total)}\n`;
+  });
+  text += `\nSous-total : ${euros(subtotal)}\n`;
+  if(activePromo) text += `Remise : − ${euros(discount)}\n`;
+  text += `TOTAL : ${euros(total)}\n(${fmt(weight)} kg — ${ticket.length} poisson${ticket.length>1?'s':''})`;
+
+  const btn = document.querySelector('.btn-copy');
+  const finish = () => {
+    if(!btn) return;
+    const original = btn.textContent;
+    btn.textContent = '✓ Copié !';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = original; btn.classList.remove('copied'); }, 1800);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(finish).catch(() => alert(text));
+  } else {
+    alert(text);
+  }
+}
+
+function scrollToTicket(){
+  document.getElementById('ticketSection').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function resetTicket(){
+  if(ticket.length && !confirm('Vider le ticket en cours ?')) return;
+  ticket = [];
+  activePromo = null;
+  document.getElementById('promoValue').value = '';
+  document.getElementById('customerName').value = '';
+  renderTicket();
+}
+
+function validateSale(){
+  if(ticket.length === 0){ alert('Le ticket est vide.'); return; }
+  const {subtotal, discount, total, weight} = computeTotals();
+  const customer = document.getElementById('customerName').value.trim();
+  journal.push({
+    uid: uidCounter++,
+    date: new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}),
+    customer,
+    lines: [...ticket],
+    subtotal, discount, total, weight
+  });
+  ticket = [];
+  activePromo = null;
+  document.getElementById('promoValue').value = '';
+  document.getElementById('customerName').value = '';
+  renderTicket();
+  renderJournal();
+}
+
+function removeSale(uid){
+  journal = journal.filter(s => s.uid !== uid);
+  renderJournal();
+}
+
+function renderJournal(){
+  const revenue = journal.reduce((s,j) => s + j.total, 0);
+  const weight = journal.reduce((s,j) => s + j.weight, 0);
+  document.getElementById('jRevenue').textContent = euros(revenue);
+  document.getElementById('jWeight').textContent = fmt(weight) + ' kg';
+  document.getElementById('jCount').textContent = journal.length;
+  document.getElementById('jAvg').textContent = journal.length ? euros(revenue / journal.length) : '0 €';
+
+  const weightBySpecies = {};
+  journal.forEach(j => j.lines.forEach(l => {
+    weightBySpecies[l.name] = (weightBySpecies[l.name] || 0) + l.weight;
+  }));
+  const topEntry = Object.entries(weightBySpecies).sort((a,b) => b[1] - a[1])[0];
+  document.getElementById('jTop').textContent = topEntry ? topEntry[0] : '—';
+
+  const listEl = document.getElementById('journalList');
+  listEl.innerHTML = journal.length === 0
+    ? `<div class="journal-empty">Aucune vente validée pour l'instant.</div>`
+    : journal.slice().reverse().map(j => `
+      <div class="journal-item">
+        <span><span class="n">${j.date}${j.customer ? ' · '+j.customer : ''} ·</span> ${j.lines.map(l=>l.name).join(', ')} <span class="n">(${fmt(j.weight)} kg)</span></span>
+        <span style="display:flex; align-items:center; gap:10px;">
+          ${euros(j.total)}
+          <button onclick="removeSale(${j.uid})" title="Supprimer cette vente">✕</button>
+        </span>
+      </div>
+    `).join('');
+}
+
+document.getElementById('ticketDate').textContent = new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+renderCatalog();
+renderTicket();
+renderJournal();
+
+setTimeout(() => {
+  const loader = document.getElementById('loadingScreen');
+  if(loader){
+    loader.classList.add('hidden');
+    setTimeout(() => loader.remove(), 700);
+  }
+}, 3000);
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
